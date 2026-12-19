@@ -1,0 +1,63 @@
+name: Signed macOS release
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Build CLI and bundle the matching skill
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          test "$(uname -m)" = arm64
+          brew install libusb pkgconf
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist package/skills
+          go build -trimpath -tags libusb -ldflags "-X main.version=$version" -o package/ptoucher .
+          package/ptoucher version --json | jq -e --arg v "$version" '.usb and .version == $v'
+          cp LICENSE README.md package/
+          cp -R .agents/skills/ptoucher package/skills/
+          COPYFILE_DISABLE=1 tar -czf "dist/ptoucher_${version}_darwin_arm64.tar.gz" -C package ptoucher skills LICENSE README.md
+      - uses: jdx/packslip@9c99dc0dc4b5607684826dfbb1ffbb1cb27f2041 # v1
+        with:
+          artifacts: dist/*.tar.gz
+          bin: ptoucher
+          resources: skill/ptoucher=archive:skills/ptoucher
+          out: dist
+          upload: 'false'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-release
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: signed-release
+      - name: Attach archive and signed manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ptoucher_*.tar.gz packslip.sigstore.json --repo "$GITHUB_REPOSITORY"

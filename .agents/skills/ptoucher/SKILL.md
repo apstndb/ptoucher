@@ -29,9 +29,9 @@ Model, transport, address and USB serial constrain both policies. A MAC implies 
 Use `offline:true` or `--offline` for design work without device access. This defaults to PT-P910BT and does not produce a printable plan ID.
 Preserve requested cassette conditions with `widthMm`, `media`, `background` and `textColor` or CLI `--width`, `--media`, `--background` and `--text-color`. Read exact names from `get_status` or CLI status (the CLI reports text color as `text`). These guard submission on supported links. PT-E550W network cannot verify the cassette. Never drop a condition to make a print succeed.
 Only when the user wants selection by installed tape and all remaining candidates are idle, use `matchTape:true` or `--match-tape` to filter by every explicit condition. For width alone, use `matchTape:true` with only `widthMm` as the tape condition, or `--match-tape --width MM`. Even previews and dry runs then query candidates. Require one match.
-Use `list_tape_conditions` or `./ptoucher tapes --json` offline for accepted values. Optionally pass `model` or `--model` for profile-specific widths and media. Check `requiresSpecialTape` before requesting cuts.
+Use `list_tape_conditions` or `ptoucher tapes --json` offline for accepted values. Optionally pass `model` or `--model` for profile-specific widths and media. Check `requiresSpecialTape` before requesting cuts.
 Use `autoWidth:true` in `plan_print` or `preview_label` to size a label from a selected idle printer. Omit `widthMm` and `offline`. Width detection requires one target after identity resolution. Confirm the detected width in the plan.
-Check `list_printers.build.usb` for compiled USB support and `list_printers.profiles` for model capabilities. The CLI shows both in `./ptoucher models`.
+Check `list_printers.build.usb` for compiled USB support and `list_printers.profiles` for model capabilities. The CLI shows both in `ptoucher models`.
 When the user names a model, pass the exact model in MCP `model` or CLI `--model` consistently for status,
 preview, planning and printing. For example, set `"model":"PT-P710BT"` for
 a 180 dpi USB plan with full cuts. Never substitute a different profile.
@@ -62,18 +62,18 @@ Check destination, page order and cuts. Expect A half, A full, B half, B full in
 
 ## CLI workflow
 
-Run from the project root (`../../..` relative to this skill). Check `./ptoucher --help`. Follow AGENTS.md for builds. USB needs the libusb variant. UDEV Gothic Bold requires the installed TTF. SVG requires `rsvg-convert`.
+Use the installed `ptoucher` on PATH. Check `ptoucher version` and `ptoucher --help`. For a local source build, follow AGENTS.md and substitute `./ptoucher` in the examples. USB needs the libusb variant. UDEV Gothic Bold requires the installed TTF. SVG requires `rsvg-convert`.
 
 ```sh
-./ptoucher preview --offline --width 12 --frame $'Power\nUSB-C' > "$preview_path"
-./ptoucher print --dry-run --usb --half-cut --copies 2 A :: B
-./ptoucher print --dry-run --half-cut --no-final-cut --serial-count 3 'ID-{n}'
-./ptoucher print --dry-run --csv labels.csv '{name}'
+ptoucher preview --offline --width 12 --frame $'Power\nUSB-C' > "$preview_path"
+ptoucher print --dry-run --usb --half-cut --copies 2 A :: B
+ptoucher print --dry-run --half-cut --no-final-cut --serial-count 3 'ID-{n}'
+ptoucher print --dry-run --csv labels.csv '{name}'
 ```
 
 Use a fresh preview path. Put flags before operands. Pass literal labels as separate arguments without evaluating input as shell code. Positional addresses and `usb` are label data. Use connection flags. Use `--` before literal operands such as `-dry-run`, `--help` or `::`. This disables all separator parsing. Without operands each stdin line is a label. Use an embedded newline for multiple lines on one label.
 
-Dry-run the exact batch. Use `--cut-between-labels` to cut when text changes or standalone `::` between groups. Regular full cuts use the native interval when supported. Verify each cut and the expanded page count. For an authorized print remove only `--dry-run`, preserving input including stdin. Live USB and Bluetooth printing auto-detects width unless pinned. Choose `--usb`, `--usb-serial SERIAL` or `--bluetooth ADDRESS` as requested. List USB serials with `./ptoucher discover --usb` and use the same selector for status, planning and printing. Use `--bluetooth auto` to restrict selection to Classic. BLE UUIDs cannot select it. Use `./ptoucher discover` for Classic discovery and add `--ble` only for diagnostics. Use `./ptoucher status --usb` or `./ptoucher status --bluetooth "$address"` for idle status.
+Dry-run the exact batch. Use `--cut-between-labels` to cut when text changes or standalone `::` between groups. Regular full cuts use the native interval when supported. Verify each cut and the expanded page count. For an authorized print remove only `--dry-run`, preserving input including stdin. Live USB and Bluetooth printing auto-detects width unless pinned. Choose `--usb`, `--usb-serial SERIAL` or `--bluetooth ADDRESS` as requested. List USB serials with `ptoucher discover --usb` and use the same selector for status, planning and printing. Use `--bluetooth auto` to restrict selection to Classic. BLE UUIDs cannot select it. Use `ptoucher discover` for Classic discovery and add `--ble` only for diagnostics. Use `ptoucher status --usb` or `ptoucher status --bluetooth "$address"` for idle status.
 
 ## Results and failures
 
