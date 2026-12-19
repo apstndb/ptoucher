@@ -1,0 +1,42 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView style="@style/Caption" android:text="@string/brand" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/heading" android:textColor="#142F2C" android:textSize="28sp"
+            android:textStyle="bold" android:layout_marginTop="12dp"/>
+        <TextView style="@style/Body" android:text="@string/subtitle"/>
+        <TextView style="@style/Body" android:text="@string/note" android:layout_marginTop="12dp"/>
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Caption" android:text="@string/choose"/>
+            <Spinner android:id="@+id/printers" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="52dp"
+                android:contentDescription="@string/choose" android:saveEnabled="false" />
+            <TextView style="@style/Body" android:id="@+id/hint" android:layout_marginTop="6dp"/>
+            <Button style="@style/Action" android:id="@+id/refresh" android:text="@string/refresh"/>
+            <Button style="@style/Action" android:id="@+id/settings" android:text="@string/settings"/>
+            <EditText android:id="@+id/usb" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="52dp"
+                android:hint="@string/usb_hint" android:inputType="textPassword"
+                android:saveEnabled="false" android:importantForAutofill="no"
+                android:imeOptions="actionDone" android:textSize="16sp"/>
+            <TextView style="@style/Body" android:text="@string/usb_help" android:textSize="13sp"/>
+            <Button style="@style/Action" android:background="@drawable/card" android:id="@+id/read" android:text="@string/read"
+                android:layout_marginTop="14dp" android:backgroundTint="#12645B" android:textColor="#FFFFFF"/>
+            <ProgressBar android:id="@+id/bar" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:indeterminate="true" android:visibility="gone"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Card" android:id="@+id/result" android:visibility="gone">
+            <TextView style="@style/Caption" android:text="@string/result"/>
+            <TextView android:id="@+id/report" style="@style/Body" android:fontFamily="monospace"
+                android:accessibilityLiveRegion="polite" android:layout_marginTop="10dp"/>
+            <TextView android:id="@+id/serial" style="@style/Body" android:textSize="20sp"
+                android:fontFamily="monospace" android:textColor="#142F2C" android:saveEnabled="false"/>
+            <Button style="@style/Action" android:id="@+id/reveal" android:text="@string/show"/>
+            <Button style="@style/Action" android:id="@+id/copy" android:text="@string/copy"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

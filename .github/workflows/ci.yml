@@ -1,0 +1,58 @@
+name: macOS CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go ${{ matrix.go }} on macOS
+    runs-on: macos-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.25.x', stable]
+    env:
+      CGO_ENABLED: '1'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: ${{ matrix.go }}
+      - name: Install printer and rendering dependencies
+        run: |
+          brew install libusb pkgconf librsvg
+          brew install --cask font-udev-gothic
+          test -f "$HOME/Library/Fonts/UDEVGothic-Bold.ttf"
+          pkg-config --exists libusb-1.0
+          command -v rsvg-convert
+      - name: Check formatting and dependencies
+        run: |
+          test -z "$(gofmt -l ./*.go)"
+          go mod download
+          go mod verify
+      - name: Test and build without USB
+        run: |
+          go test ./...
+          go vet ./...
+          go build -o .tmp/probe/ptoucher .
+          .tmp/probe/ptoucher version --json > .tmp/probe/build.json
+          jq -e '.usb == false' .tmp/probe/build.json
+      - name: Test and build with USB
+        run: |
+          go test -tags libusb ./...
+          go vet -tags libusb ./...
+          go build -tags libusb -o .tmp/probe/ptoucher-usb .
+          .tmp/probe/ptoucher-usb version --json > .tmp/probe/build-usb.json
+          jq -e '.usb == true' .tmp/probe/build-usb.json
+          .tmp/probe/ptoucher-usb preview --offline --width 12 Cable > .tmp/probe/label.png
+          test -s .tmp/probe/label.png
+          git diff --exit-code -- go.mod go.sum

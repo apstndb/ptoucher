@@ -1,0 +1,28 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">ptoucher · Serial probe</string>
+    <string name="heading">Read serial number</string>
+    <string name="subtitle">PT-P910BT  /  Bluetooth Classic</string>
+    <string name="note">Use an idle printer. Pause other printer apps before connecting. This check does not print.</string>
+    <string name="refresh">Refresh paired printers</string>
+    <string name="permission">Allow nearby devices</string>
+    <string name="settings">Bluetooth settings</string>
+    <string name="app_settings">App permissions</string>
+    <string name="usb_hint">USB serial (optional)</string>
+    <string name="usb_help" tools:ignore="TypographyDashes">To compare, enter the 12 characters from ptoucher discover --usb, including the leading zeros.</string>
+    <string name="read">Read serial number</string>
+    <string name="show">Show full serial</string>
+    <string name="hide">Hide serial</string>
+    <string name="copy">Copy redacted report</string>
+    <string name="copied">Report copied without serial or address</string>
+    <string name="none">Pair your PT-P910BT in Bluetooth settings, then refresh.</string>
+    <string name="off">Turn on Bluetooth, then refresh.</string>
+    <string name="denied">Allow Nearby devices in app permissions, then refresh.</string>
+    <string name="invalid_usb">Expected 000 followed by nine letters or digits.</string>
+    <string name="unsupported">Bluetooth is unavailable on this device.</string>
+    <string name="ready">Select a paired printer and start the check.</string>
+    <string name="progress">Waiting for the Brother SDK…</string>
+    <string name="result">RESULT</string>
+    <string name="choose">PAIRED PRINTER</string>
+    <string name="brand">ptoucher   /   SERIAL PROBE</string>
+    <string name="details">PT-P910BT · Bluetooth Classic\nAndroid API %1$d\n%2$s</string>
+</resources>

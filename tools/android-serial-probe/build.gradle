@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application' version '9.0.1'
+}
+
+android {
+    namespace = 'io.github.apstndb.ptoucher.probe'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'io.github.apstndb.ptoucher.probe'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0-dev'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+def brotherAar = file(providers.gradleProperty('brotherAar').getOrElse('libs/BrotherPrintLibrary.aar'))
+dependencies {
+    implementation files(brotherAar)
+    implementation "androidx.core:core:1.17.0"
+    implementation "androidx.arch.core:core-common:2.2.0"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.10"
+    testImplementation "junit:junit:4.13.2"
+}
+
+tasks.named('preBuild') {
+    doFirst {
+        if (!brotherAar.isFile()) {
+            throw new GradleException("Supply BrotherPrintLibrary.aar from the official Android v4 SDK in libs/ or with -PbrotherAar=/absolute/path/to/BrotherPrintLibrary.aar")
+        }
+    }
+}

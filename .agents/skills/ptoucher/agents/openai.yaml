@@ -1,0 +1,4 @@
+interface:
+  display_name: "ptoucher"
+  short_description: "Preview and print Brother P-touch labels by model"
+  default_prompt: "Use $ptoucher to preview a label and check the cut plan before printing."
